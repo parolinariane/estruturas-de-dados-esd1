@@ -20,7 +20,7 @@
 
 typedef struct lista {
 	int vetor[tamanho];
-	int quantidade; //numero de elementos guardados na lista
+	int fim; //indice do ultimo elemento da lista (-1 quando vazia)
 } Lista;
 
 Lista l;
@@ -33,74 +33,83 @@ int verificarVazia();
 void inicializar();
 
 int verificarCheia() {
-	if(l.quantidade == tamanho)
+	if(l.fim == tamanho - 1)
 		return 1;
 	else return 0;
 }
 
 int verificarVazia() {
-	if(l.quantidade == 0)
+	if(l.fim == -1)
 		return 1;
 	else return 0;
 }
 
 void inicializar() {
-	l.quantidade = 0;
+	l.fim = -1;
 }
 
-//insere o valor p na posicao pos (0 <= pos <= quantidade)
+//insere o elemento p na posicao pos
 void inserir(int pos, int p) {
 	int i;
-	//verificar se a lista nao esta cheia
-	if(verificarCheia()) {
+	//verificar se a lista nao estah cheia
+	if(!verificarCheia()) {
+		//verifica se a posicao eh maior que o fim
+		if(pos > l.fim) {
+			//atualiza fim
+			l.fim++;
+			//guarda elemento na posicao fim
+			l.vetor[l.fim] = p;
+		} else {
+			//deixar a posicao livre transladando os elementos
+			for(i = l.fim; i >= pos; i--) {
+				l.vetor[i + 1] = l.vetor[i];
+			}
+			//guarda elemento na posicao desejada
+			l.vetor[pos] = p;
+			//atualiza fim
+			l.fim++;
+		}
+	} else {
+		//se ela estiver cheia, avisar usuario
 		printf("Nao eh possivel inserir elemento na lista pois ela estah cheia");
-		return;
 	}
-	//verificar se a posicao eh valida
-	if(pos < 0 || pos > l.quantidade) {
-		printf("Posicao invalida.");
-		return;
-	}
-	//desloca uma casa para a direita os elementos a partir de pos
-	for(i = l.quantidade; i > pos; i--) {
-		l.vetor[i] = l.vetor[i - 1];
-	}
-	//grava o novo elemento na posicao aberta
-	l.vetor[pos] = p;
-	//atualiza a quantidade de elementos
-	l.quantidade++;
 }
 
-//remove e devolve o elemento da posicao pos (0 <= pos < quantidade)
+//remove e devolve o elemento da posicao pos
 int remover(int pos) {
 	int i, aux;
-	//verificar se a lista nao esta vazia
-	if(verificarVazia()) {
+	//verifica se a lista nao estah vazia
+	if(!verificarVazia()) {
+		//verifica se existe elemento valido na posicao desejada
+		if(pos >= 0 && pos <= l.fim) {
+			//variavel auxiliar guarda o elemento da posicao
+			aux = l.vetor[pos];
+			//transladar os elementos da posicao + 1 ate fim
+			for(i = pos + 1; i <= l.fim; i++) {
+				l.vetor[i - 1] = l.vetor[i];
+			}
+			//atualiza o fim da lista
+			l.fim--;
+			//retorna o valor removido
+			return aux;
+		} else {
+			//se nao existe elemento na posicao, informa usuario
+			printf("Nao existe elemento na posicao %d.", pos);
+			return 0;
+		}
+	} else {
+		//se lista vazia, informa o usuario
 		printf("A lista estah vazia.");
 		return 0;
 	}
-	//verificar se a posicao eh valida
-	if(pos < 0 || pos >= l.quantidade) {
-		printf("Posicao invalida.");
-		return 0;
-	}
-	//guarda o valor que sera removido
-	aux = l.vetor[pos];
-	//desloca uma casa para a esquerda os elementos depois de pos
-	for(i = pos; i < l.quantidade - 1; i++) {
-		l.vetor[i] = l.vetor[i + 1];
-	}
-	//atualiza a quantidade de elementos
-	l.quantidade--;
-	return aux;
 }
 
 void imprimir() {
 	int i;
 	//verificar se a lista nao esta vazia
 	if(!verificarVazia()) {
-		//percorre o vetor da primeira ate a ultima posicao ocupada
-		for(i = 0; i < l.quantidade; i++) {
+		//percorre o vetor do inicio ate o fim
+		for(i = 0; i <= l.fim; i++) {
 			printf("%d ", l.vetor[i]);
 		}
 	}
@@ -167,8 +176,8 @@ int main(int argc, char *argv[]) {
 				start = (double) clock();
 				for(i = 0; i < quantidade; i++) {
 					p = obterDado();
-					//posicao sorteada entre 0 e a quantidade atual (inclui o fim)
-					pos = posicaoAleatoria(l.quantidade);
+					//posicao sorteada entre 0 e fim + 1 (fim + 1 = inserir no final)
+					pos = posicaoAleatoria(l.fim + 1);
 					inserir(pos, p);
 					exibirDado(p);
 				}
@@ -181,12 +190,12 @@ int main(int argc, char *argv[]) {
 				inicializar();
 				for(i = 0; i < quantidade; i++) {
 					p = obterDado();
-					inserir(l.quantidade, p);
+					inserir(l.fim + 1, p);
 				}
 				start = (double) clock();
 				for(i = 0; i < quantidade; i++) {
 					//posicao sorteada entre 0 e a ultima posicao ocupada
-					pos = posicaoAleatoria(l.quantidade - 1);
+					pos = posicaoAleatoria(l.fim);
 					p = remover(pos);
 					exibirDado(p);
 				}
@@ -199,7 +208,7 @@ int main(int argc, char *argv[]) {
 				inicializar();
 				for(i = 0; i < quantidade; i++) {
 					p = obterDado();
-					inserir(l.quantidade, p);
+					inserir(l.fim + 1, p);
 				}
 				start = (double) clock();
 				imprimir();
